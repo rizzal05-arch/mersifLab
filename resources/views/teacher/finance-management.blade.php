@@ -3,7 +3,7 @@
 @section('title', 'Finance Management')
 
 @section('content')
-<section class="profile-section py-5">
+<section class="profile-section finance-management-page py-5">
     <div class="container">
         <div class="row">
             <!-- Sidebar -->
@@ -18,8 +18,7 @@
                         <h2 class="profile-title">Finance Management</h2>
                         <p class="profile-subtitle">Manage your earnings and withdrawals</p>
                     </div>
-        </div>
-        
+
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
@@ -48,7 +47,7 @@
                     @endphp
                     
                     <!-- Finance Summary Cards -->
-                    <div class="row mb-4 fade-in-up">
+                    <div class="row mb-4">
                         <div class="col-md-4 mb-3">
                             <div class="card finance-overview-card border-primary">
                                 <div class="card-body">
@@ -105,7 +104,7 @@
                     </div>
                     
                     <!-- Withdrawal Request Section -->
-                    <div class="card mb-4 fade-in-up">
+                    <div class="card mb-4">
                         <div class="card-header gradient-header d-flex justify-content-between align-items-center">
                             <h5 class="mb-0">
                                 <i class="fas fa-hand-holding-usd me-2"></i>Ajukan Penarikan
@@ -134,7 +133,7 @@
                     </div>
                     
                     <!-- Withdrawal History -->
-                    <div class="card mb-4 fade-in-up">
+                    <div class="card mb-4">
                         <div class="card-header gradient-header">
                             <h5 class="mb-0">
                                 <i class="fas fa-history me-2"></i>Riwayat Penarikan
@@ -194,7 +193,7 @@
                     </div>
                     
                     <!-- Recent Purchases -->
-                    <div class="card fade-in-up">
+                    <div class="card">
                         <div class="card-header gradient-header">
                             <h5 class="mb-0">
                                 <i class="fas fa-shopping-cart me-2"></i>Penjualan Terbaru
@@ -321,11 +320,20 @@
 @endsection
 
 @section('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/profile.css') }}">
 <style>
     
 .finance-management-page {
     background: linear-gradient(135deg, #f8fafc 0%, #eef2f5 100%);
     min-height: 100vh;
+}
+
+.finance-management-page .profile-content {
+    overflow: hidden;
+}
+
+.finance-management-page .profile-header {
+    margin-bottom: 1.5rem !important;
 }
 
 /* Enhanced Finance Cards */
@@ -393,6 +401,7 @@
     color: white;
     border: none;
     padding: 1.25rem;
+    gap: 1rem;
 }
 
 .gradient-header h5 {
@@ -406,6 +415,8 @@
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     background: white;
+    margin-bottom: 0;
+    min-width: 760px;
 }
 
 .table thead th {
@@ -581,21 +592,6 @@
 }
 
 /* Animations */
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.fade-in-up {
-    animation: fadeInUp 0.8s ease-out;
-}
-
 /* Responsive improvements */
 @media (max-width: 768px) {
     .finance-title {
@@ -622,6 +618,23 @@
     
     .icon-circle .fa-2x {
         font-size: 1.5rem;
+    }
+
+    .finance-management-page .profile-content {
+        padding: 1.25rem;
+    }
+
+    .finance-management-page .card-header {
+        align-items: flex-start !important;
+        flex-direction: column;
+    }
+
+    .finance-management-page .card-header .btn {
+        width: 100%;
+    }
+
+    .finance-management-page .finance-overview-card .card-body {
+        padding: 1.25rem;
     }
 }
 </style>

@@ -3,11 +3,11 @@
 @section('title', 'Manage Content')
 
 @section('content')
-<section class="manage-content-page py-5">
+<section class="profile-section manage-content-page py-5">
     <div class="container">
         <div class="row">
             <!-- Sidebar -->
-            <div class="col-lg-3">
+            <div class="col-lg-3 profile-sidebar-column">
                 @include('teacher.partials.sidebar')
             </div>
             
@@ -15,25 +15,21 @@
             <div class="col-lg-9">
                 <div class="profile-content">
                     <!-- Header Section -->
-                <div class="header-section mb-5">
-                    <div class="d-flex justify-content-between align-items-end">
-                        <div class="header-content">
-                            <h1 class="page-title">
-                                <span class="title-icon">
-                                    <i class="fas fa-book-open"></i>
-                                </span>
-                                Manage Content
-                            </h1>
-                            <p class="page-subtitle">
-                                <i class="fas fa-sparkles me-2"></i>Organize and manage your learning materials
-                            </p>
+                    <div class="profile-header manage-content-header mb-4">
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+                            <div>
+                                <h2 class="profile-title mb-2">
+                                    <i class="fas fa-book-open me-2"></i>Manage Content
+                                </h2>
+                                <p class="profile-subtitle">
+                                    Organize and manage your learning materials
+                                </p>
+                            </div>
+                            <a href="{{ route('teacher.classes.create') }}" class="btn btn-create-class">
+                                <i class="fas fa-plus me-2"></i>New Class
+                            </a>
                         </div>
-                        <a href="{{ route('teacher.classes.create') }}" class="btn btn-create-class">
-                            <span class="btn-icon"><i class="fas fa-plus"></i></span>
-                            <span class="btn-text">New Class</span>
-                        </a>
                     </div>
-                </div>
 
                 <!-- Statistics Section -->
                 @if($classes && $classes->count() > 0)
@@ -112,7 +108,7 @@
                 @if($classes && $classes->count() > 0)
                     <div class="classes-container">
                         @foreach($classes as $index => $class)
-                            <div class="class-card-wrapper" style="animation-delay: {{ $index * 0.1 }}s">
+                            <div class="class-card-wrapper">
                                 <div class="class-card">
                                     <!-- Card Header -->
                                     <div class="class-card-header">
@@ -339,6 +335,8 @@
     @endforeach
 </section>
 
+@section('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/profile.css') }}">
 <style>
 /* ========== PAGE LAYOUT ========== */
 .manage-content-page {
@@ -347,15 +345,15 @@
     padding: 2rem 0;
 }
 
+.manage-content-page .profile-sidebar-column {
+    animation: profilePageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
 .container-fluid {
     max-width: 1600px;
 }
 
 /* ========== HEADER SECTION ========== */
-.header-section {
-    animation: slideInDown 0.6s ease-out;
-}
-
 .header-content .page-title {
     display: flex;
     align-items: center;
@@ -425,7 +423,7 @@
 
 /* ========== STATISTICS SECTION ========== */
 .stats-container {
-    animation: slideInUp 0.6s ease-out 0.2s both;
+    animation: none;
 }
 
 .stat-item {
@@ -650,7 +648,6 @@ body.modal-open {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.2rem;
-    animation: fadeIn 0.5s ease-out;
 }
 
 .module-card {
@@ -933,6 +930,10 @@ body.modal-open {
 .modal-body-modules::-webkit-scrollbar-thumb:hover {
     background: #1a5eb0;
 }
+
+.alert-success-custom,
+.alert-danger-custom,
+.alert-warning-custom {
     display: flex;
     align-items: flex-start;
     padding: 1.2rem 1.5rem;
@@ -940,7 +941,6 @@ body.modal-open {
     border-radius: 10px;
     margin-bottom: 1.5rem;
     font-weight: 500;
-    animation: slideInDown 0.4s ease-out;
 }
 
 .alert-success-custom {
@@ -980,7 +980,7 @@ body.modal-open {
 }
 
 .class-card-wrapper {
-    animation: slideInUp 0.6s ease-out;
+    animation: none;
 }
 
 .class-card {
@@ -1001,6 +1001,9 @@ body.modal-open {
 .class-card-header {
     padding: 1.8rem;
     background: #1f7ae0;
+.alert-success-custom,
+.alert-danger-custom,
+.alert-warning-custom {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -1531,24 +1534,14 @@ body.modal-open {
         padding: 1rem 0;
     }
 
-    .header-section {
-        margin-bottom: 2rem;
-    }
-
-    .header-content {
-        display: flex;
+    .manage-content-header > .d-flex {
+        align-items: flex-start !important;
         flex-direction: column;
-        gap: 1rem;
     }
 
-    .header-content .page-title {
-        font-size: 1.6rem;
-    }
-
-    .title-icon {
-        width: 40px;
-        height: 40px;
-        font-size: 1.2rem;
+    .manage-content-header .btn-create-class {
+        width: 100%;
+        justify-content: center;
     }
 
     .class-card-header {
@@ -1635,14 +1628,6 @@ body.modal-open {
 }
 
 @media (max-width: 480px) {
-    .header-content .page-title {
-        font-size: 1.3rem;
-    }
-
-    .page-subtitle {
-        font-size: 0.85rem;
-    }
-
     .btn-create-class {
         padding: 0.8rem 1.5rem;
         font-size: 0.85rem;
@@ -1797,12 +1782,6 @@ body.modal-open {
             });
         });
         
-        // Stagger animation for class cards
-        const classCards = document.querySelectorAll('.class-card-wrapper');
-        classCards.forEach((card, index) => {
-            card.style.animationDelay = `${index * 0.08}s`;
-        });
-        
         // Handle SweetAlert success messages
         @if(session('success'))
             Swal.fire({
@@ -1851,41 +1830,6 @@ body.modal-open {
                 transform: scale(4);
                 opacity: 0;
             }
-        }
-
-        @keyframes slideInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes slideInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        .stat-item {
-            animation: slideInUp 0.6s ease-out backwards;
         }
 
         .swal-popup-custom {

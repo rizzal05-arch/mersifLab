@@ -3,6 +3,7 @@
 @section('title', 'Statistics - Teacher')
 
 @section('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/profile.css') }}">
 <style>
     .stat-card {
         background: white;

@@ -98,6 +98,7 @@ use Illuminate\Support\Facades\Storage;
 </section>
 
 @section('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/profile.css') }}">
 <style>
 .email-disabled-wrapper {
     position: relative;

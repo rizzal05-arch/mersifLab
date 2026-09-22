@@ -2,6 +2,10 @@
 
 @section('title', 'Notifications - Teacher')
 
+@section('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/profile.css') }}">
+@endsection
+
 @section('content')
 <section class="profile-section py-5">
     <div class="container">

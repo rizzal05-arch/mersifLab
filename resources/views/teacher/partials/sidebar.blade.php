@@ -43,6 +43,9 @@
         <a href="{{ route('teacher.finance.management') }}" class="profile-nav-item {{ $currentRoute === 'teacher.finance.management' ? 'active' : '' }}">
             <i class="fas fa-wallet me-2"></i> Finance Management
         </a>
+        <a href="{{ route('teacher.notifications') }}" class="profile-nav-item {{ $currentRoute === 'teacher.notifications' ? 'active' : '' }}">
+            <i class="fas fa-inbox me-2"></i> Notifications
+        </a>
         <a href="{{ route('teacher.notification-preferences') }}" class="profile-nav-item {{ $currentRoute === 'teacher.notification-preferences' ? 'active' : '' }}">
             <i class="fas fa-bell me-2"></i> Notification Preferences
         </a>
@@ -56,7 +59,6 @@
         </button>
     </form>
 </div>
-
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const avatarUpload = document.getElementById('avatarUpload');
@@ -162,75 +164,3 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
-
-<style>
-/* Teacher Sidebar Profile Avatar Section */
-.profile-avatar-section {
-    text-align: center;
-}
-
-.profile-avatar-wrapper {
-    width: 100px;
-    height: 100px;
-    margin: 0 auto 12px !important;
-    position: relative;
-}
-
-.profile-avatar {
-    width: 100px !important;
-    height: 100px !important;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-}
-
-.profile-avatar .avatar-image {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.profile-avatar .avatar-letter {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: #fff;
-}
-
-.avatar-upload-btn {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 36px;
-    height: 36px;
-    background: #0d6efd;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    cursor: pointer;
-    border: 3px solid white;
-    transition: all 0.3s ease;
-    font-size: 1rem;
-}
-
-.avatar-upload-btn:hover {
-    background: #0b5ed7;
-    transform: scale(1.1);
-}
-
-.profile-role-badge.badge-teacher {
-    display: inline-flex;
-    align-items: center;
-    padding: 8px 16px;
-    background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
-    color: white;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
-}
-</style>
