@@ -3,17 +3,21 @@
 @section('title', 'Finance Management')
 
 @section('content')
-<div class="main-content">
-    <!-- Sidebar -->
-    @include('teacher.partials.sidebar')
-    
-    <!-- Main Content Area -->
-    <div class="content-area">
-        <div class="page-header">
-            <div class="page-title">
-                <h1>Finance Management</h1>
-                <p>Manage your earnings and withdrawals</p>
+<section class="profile-section py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3">
+                @include('teacher.partials.sidebar')
             </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <div class="profile-content">
+                    <div class="profile-header mb-4">
+                        <h2 class="profile-title">Finance Management</h2>
+                        <p class="profile-subtitle">Manage your earnings and withdrawals</p>
+                    </div>
         </div>
         
         @if(session('success'))

@@ -51,6 +51,15 @@
         margin-bottom: 1rem;
     }
 
+    .statistics-card-header {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+    }
+
+    .statistics-card-header h5 {
+        color: white;
+    }
+
     .performance-table {
         font-size: 0.9rem;
     }
@@ -302,7 +311,7 @@
                     <div class="row mb-4">
                         <div class="col-lg-12 mb-4">
                             <div class="card shadow-sm border-0" style="border-radius: 10px;">
-                                <div class="card-header bg-light border-0 p-4" style="border-radius: 10px 10px 0 0;">
+                                <div class="card-header statistics-card-header border-0 p-4" style="border-radius: 10px 10px 0 0;">
                                     <h5 class="mb-0">
                                         <i class="fas fa-chart-line me-2"></i>Enrollment Trend (Last 6 Months)
                                     </h5>
@@ -352,7 +361,7 @@
                     <div class="row mb-4">
                         <div class="col-lg-12 mb-4">
                             <div class="card shadow-sm border-0" style="border-radius: 10px;">
-                                <div class="card-header bg-light border-0 p-4" style="border-radius: 10px 10px 0 0;">
+                                <div class="card-header statistics-card-header border-0 p-4" style="border-radius: 10px 10px 0 0;">
                                     <h5 class="mb-0">
                                         <i class="fas fa-chart-bar me-2"></i>Courses Stats
                                     </h5>
@@ -424,7 +433,7 @@
                     <div class="row">
                         <div class="col-lg-12 mb-4">
                             <div class="card shadow-sm border-0" style="border-radius: 10px;">
-                                <div class="card-header bg-light border-0 p-4" style="border-radius: 10px 10px 0 0;">
+                                <div class="card-header statistics-card-header border-0 p-4" style="border-radius: 10px 10px 0 0;">
                                     <h5 class="mb-0">
                                         <i class="fas fa-graduation-cap me-2"></i>Student Performance
                                     </h5>
