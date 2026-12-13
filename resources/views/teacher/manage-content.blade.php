@@ -1001,13 +1001,6 @@ body.modal-open {
 .class-card-header {
     padding: 1.8rem;
     background: #1f7ae0;
-.alert-success-custom,
-.alert-danger-custom,
-.alert-warning-custom {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 2rem;
 }
 
 .header-left {

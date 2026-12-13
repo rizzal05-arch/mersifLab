@@ -338,7 +338,7 @@
                                 <div>
                                     <div class="form-check">
                                         <input class="form-check-input" type="radio" name="new_video_type" id="new_video_upload" 
-                                               value="upload" required>
+                                               value="upload">
                                         <label class="form-check-label" for="new_video_upload">
                                             Upload Video File
                                         </label>
@@ -401,7 +401,7 @@
                         </div>
 
                         <div class="d-flex gap-3 justify-content-end">
-                            <a href="{{ route('teacher.chapters.edit', [$chapter, $chapter]) }}" class="btn btn-outline-secondary">
+                            <a href="{{ route('teacher.chapters.edit', [$chapter->class_id, $chapter->id]) }}" class="btn btn-outline-secondary">
                                 <i class="fas fa-times me-2"></i>Cancel
                             </a>
                             <button type="submit" class="btn btn-primary">
@@ -421,6 +421,11 @@ document.getElementById('replace_video').addEventListener('change', function() {
     const replacementSection = document.getElementById('video_replacement_section');
     const currentUrlSection = document.getElementById('current_url_section');
     const hiddenVideoUrl = currentUrlSection ? currentUrlSection.querySelector('input[name="video_url"]') : null;
+    const videoTypeRadios = document.querySelectorAll('input[name="new_video_type"]');
+
+    videoTypeRadios.forEach((radio, index) => {
+        radio.required = this.checked && index === 0;
+    });
     
     if (this.checked) {
         replacementSection.style.display = 'block';

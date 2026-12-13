@@ -148,9 +148,9 @@ class ClassModel extends Model
      */
     public function canRequestApproval(): bool
     {
-        $statusCheck = $this->status === self::STATUS_DRAFT || 
-                      $this->status === self::STATUS_REJECTED || 
-                      $this->status === self::STATUS_PUBLISHED;
+        $statusCheck = $this->status === self::STATUS_DRAFT ||
+                      $this->status === self::STATUS_REJECTED ||
+                      ($this->status === self::STATUS_PUBLISHED && $this->needsReApproval());
         
         $chaptersCount = $this->chapters()->count();
         

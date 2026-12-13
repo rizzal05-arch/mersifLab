@@ -9,14 +9,16 @@
 @section('content')
 <div class="cart-page">
     <div class="container">
-        <!-- Page Header dengan animasi -->
-        <div class="cart-header">
-            <div class="header-content">
-                <i class="fas fa-shopping-cart header-icon"></i>
-                <h1 class="page-title">Shopping Cart</h1>
-                <p class="page-subtitle">Review your selected courses before checkout</p>
+        @if(count($courses) === 0)
+            <!-- Page Header dengan animasi -->
+            <div class="cart-header">
+                <div class="header-content">
+                    <i class="fas fa-shopping-cart header-icon"></i>
+                    <h1 class="page-title">Shopping Cart</h1>
+                    <p class="page-subtitle">Review your selected courses before checkout</p>
+                </div>
             </div>
-        </div>
+        @endif
 
         @if(count($courses) > 0)
             <div class="row g-4">
