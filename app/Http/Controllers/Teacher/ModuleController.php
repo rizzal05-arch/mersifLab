@@ -175,7 +175,7 @@ class ModuleController extends Controller
         $validated['chapter_id'] = $chapter->id;
         $validated['estimated_duration'] = $validated['estimated_duration'] ?? 0;
         // Module follows course approval workflow - no individual module approval needed
-        $validated['approval_status'] = Module::APPROVAL_APPROVED; // Auto-approved since course controls visibility
+        $validated['approval_status'] = Module::APPROVAL_PENDING;
         $validated['is_published'] = false; // Published status follows course status
 
         $module = Module::create($validated);
@@ -262,7 +262,7 @@ class ModuleController extends Controller
             'order' => $validated['order'] ?? 0,
             'is_published' => false, // Published status follows course status
             'estimated_duration' => $validated['estimated_duration'] ?? 0,
-            'approval_status' => Module::APPROVAL_APPROVED, // Auto-approved since course controls visibility
+            'approval_status' => Module::APPROVAL_PENDING,
         ]);
         
         auth()->user()->logActivity('module_created', "Menambahkan modul: {$module->title} di kelas {$chapter->class->name}");
@@ -328,7 +328,7 @@ class ModuleController extends Controller
             'order' => $validated['order'] ?? 0,
             'is_published' => false, // Published status follows course status
             'estimated_duration' => $validated['estimated_duration'] ?? 0,
-            'approval_status' => Module::APPROVAL_APPROVED, // Auto-approved since course controls visibility
+            'approval_status' => Module::APPROVAL_PENDING,
         ];
 
         if ($validated['video_type'] === 'upload') {
@@ -633,7 +633,7 @@ class ModuleController extends Controller
         // Module follows course approval workflow
         if (!auth()->user()->isAdmin()) {
             $validated['is_published'] = false; // Published status follows course status
-            $validated['approval_status'] = Module::APPROVAL_APPROVED; // Auto-approved since course controls visibility
+            $validated['approval_status'] = Module::APPROVAL_PENDING;
         }
 
         $module->update($validated);
@@ -715,6 +715,12 @@ class ModuleController extends Controller
     {
         $this->authorize('updateChapter', $chapter);
 
+        if ($chapter->class->isPendingApproval()) {
+            return response()->json([
+                'message' => 'Course ini sedang dalam proses persetujuan admin dan tidak dapat diubah.',
+            ], 409);
+        }
+
         $validated = $request->validate([
             'modules' => 'required|array',
             'modules.*.id' => 'required|exists:modules,id',
@@ -722,7 +728,14 @@ class ModuleController extends Controller
         ]);
 
         foreach ($validated['modules'] as $moduleData) {
-            Module::find($moduleData['id'])->update(['order' => $moduleData['order']]);
+            $module = Module::find($moduleData['id']);
+            $moduleChanges = ['order' => $moduleData['order']];
+            if (!auth()->user()->isAdmin()) {
+                $moduleChanges['is_published'] = false;
+                $moduleChanges['approval_status'] = Module::APPROVAL_PENDING;
+            }
+
+            $module->update($moduleChanges);
         }
 
         return response()->json(['message' => 'Modules reordered successfully']);

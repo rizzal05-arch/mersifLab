@@ -100,6 +100,10 @@ class ChapterController extends Controller
             'description.required' => 'Chapter Description tidak boleh kosong',
         ]);
 
+        if (!auth()->user()->isAdmin()) {
+            $validated['is_published'] = false;
+        }
+
         $chapter = $class->chapters()->create($validated);
 
         // Pastikan class duration ter-update setelah create chapter
@@ -182,6 +186,10 @@ class ChapterController extends Controller
         ]);
 
         $wasPublished = $chapter->is_published;
+        if (!auth()->user()->isAdmin()) {
+            $validated['is_published'] = false;
+        }
+
         $chapter->update($validated);
         $chapter->refresh();
 
@@ -260,6 +268,12 @@ class ChapterController extends Controller
     {
         $this->authorize('updateClass', $class);
 
+        if ($class->isPendingApproval()) {
+            return response()->json([
+                'message' => 'Course ini sedang dalam proses persetujuan admin dan tidak dapat diubah.',
+            ], 409);
+        }
+
         $validated = $request->validate([
             'chapters' => 'required|array',
             'chapters.*.id' => 'required|exists:chapters,id',
@@ -267,7 +281,12 @@ class ChapterController extends Controller
         ]);
 
         foreach ($validated['chapters'] as $chapter) {
-            Chapter::find($chapter['id'])->update(['order' => $chapter['order']]);
+            $chapterData = ['order' => $chapter['order']];
+            if (!auth()->user()->isAdmin()) {
+                $chapterData['is_published'] = false;
+            }
+
+            Chapter::find($chapter['id'])->update($chapterData);
         }
 
         return response()->json(['message' => 'Chapters reordered successfully']);

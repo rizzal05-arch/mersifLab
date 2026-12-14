@@ -179,8 +179,11 @@ class ClassModel extends Model
      */
     public function hasPendingChanges(): bool
     {
-        // Check if any modules are pending approval
-        return $this->modules()->where('approval_status', 'pending_approval')->exists();
+        return $this->chapters()->where('is_published', false)->exists()
+            || $this->modules()->where(function ($query) {
+                $query->where('modules.approval_status', Module::APPROVAL_PENDING)
+                    ->orWhere('modules.is_published', false);
+            })->exists();
     }
 
     /**
@@ -188,7 +191,7 @@ class ClassModel extends Model
      */
     public function hasUnapprovedModules(): bool
     {
-        return $this->modules()->where('approval_status', '!=', 'approved')->exists();
+        return $this->modules()->where('modules.approval_status', '!=', Module::APPROVAL_APPROVED)->exists();
     }
 
     /**
@@ -220,9 +223,11 @@ class ClassModel extends Model
      */
     public function requestApproval()
     {
+        $keepPublished = $this->status === self::STATUS_PUBLISHED && $this->is_published;
+
         $this->update([
             'status' => self::STATUS_PENDING_APPROVAL,
-            'is_published' => false, // Ensure not published until approved
+            'is_published' => $keepPublished,
             'last_approval_requested_at' => now(), // Update timestamp for every approval request
         ]);
     }
@@ -280,9 +285,11 @@ class ClassModel extends Model
      */
     public function reject($adminFeedback)
     {
+        $wasPublished = $this->is_published;
+
         $this->update([
-            'status' => self::STATUS_REJECTED,
-            'is_published' => false,
+            'status' => $wasPublished ? self::STATUS_PUBLISHED : self::STATUS_REJECTED,
+            'is_published' => $wasPublished,
             'admin_feedback' => $adminFeedback,
         ]);
     }

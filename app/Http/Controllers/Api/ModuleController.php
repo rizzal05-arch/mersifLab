@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Chapter;
 use App\Models\Module;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -74,7 +75,25 @@ class ModuleController extends Controller
         }
 
         $validated = $validator->validated();
-        $validated['chapter_id'] = $chapterId;
+        $chapter = Chapter::with('class')->findOrFail($chapterId);
+        $class = $chapter->class;
+        $user = $request->user();
+
+        if (!$user || !$class->canBeEditedBy($user)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. This course does not belong to you.',
+            ], 403);
+        }
+
+        if ($class->isPendingApproval()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Course ini sedang dalam proses persetujuan admin dan tidak dapat diubah.',
+            ], 409);
+        }
+
+        $validated['chapter_id'] = $chapter->id;
 
         // Handle file upload if present
         if ($request->hasFile('file')) {
@@ -89,7 +108,13 @@ class ModuleController extends Controller
         }
 
         // Set default values
-        $validated['is_published'] = $validated['is_published'] ?? false;
+        if ($user->isAdmin()) {
+            $validated['is_published'] = $validated['is_published'] ?? false;
+            $validated['approval_status'] = Module::APPROVAL_APPROVED;
+        } else {
+            $validated['is_published'] = false;
+            $validated['approval_status'] = Module::APPROVAL_PENDING;
+        }
         $validated['order'] = $validated['order'] ?? Module::where('chapter_id', $chapterId)->max('order') + 1;
 
         $module = Module::create($validated);
@@ -111,6 +136,22 @@ class ModuleController extends Controller
     public function update(Request $request, $id)
     {
         $module = Module::findOrFail($id);
+        $class = $module->chapter->class;
+        $user = $request->user();
+
+        if (!$user || !$class->canBeEditedBy($user)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized. This course does not belong to you.',
+            ], 403);
+        }
+
+        if ($class->isPendingApproval()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Course ini sedang dalam proses persetujuan admin dan tidak dapat diubah.',
+            ], 409);
+        }
 
         $validator = Validator::make($request->all(), [
             'title' => 'sometimes|required|string|max:255',
@@ -131,6 +172,10 @@ class ModuleController extends Controller
         }
 
         $validated = $validator->validated();
+        if (!$user->isAdmin()) {
+            $validated['is_published'] = false;
+            $validated['approval_status'] = Module::APPROVAL_PENDING;
+        }
 
         // Handle file upload if present
         if ($request->hasFile('file')) {
