@@ -597,7 +597,7 @@
     </section>
 
     <!-- Main Content -->
-    <div class="main-content">
+    <div class="course-detail-content">
         <div class="container">
             <!-- What you'll learn -->
             @if($course->what_youll_learn)
