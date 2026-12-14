@@ -91,7 +91,14 @@
                                     </div>
                                     <div class="col-md-3 text-md-end mt-3 mt-md-0">
                                         <a href="{{ route('course.detail', $course->id) }}" class="btn btn-primary w-100">
-                                            <i class="fas fa-play me-2"></i>Start Learning
+                                            <i class="fas fa-play me-2"></i>
+                                            @if($progress >= 100)
+                                                Learning Again
+                                            @elseif($progress > 0)
+                                                Continue Learning
+                                            @else
+                                                Start Learning
+                                            @endif
                                         </a>
                                     </div>
                                 </div>
