@@ -77,7 +77,7 @@ class ProfileController extends Controller
         // Get courses with progress tracking
         $courses = \App\Models\ClassModel::whereIn('id', $allCourseIds)
             ->with('teacher')
-            ->withCount(['chapters', 'modules'])
+            ->withCount(['publishedChapters as chapters_count', 'modules'])
             ->orderBy('created_at', 'desc')
             ->get();
         

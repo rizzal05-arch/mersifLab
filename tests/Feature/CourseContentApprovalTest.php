@@ -134,6 +134,66 @@ class CourseContentApprovalTest extends TestCase
         $this->assertSame(ClassModel::STATUS_PUBLISHED, $course->fresh()->status);
     }
 
+    public function test_student_chapter_count_excludes_unapproved_chapters(): void
+    {
+        [, $course, $chapter] = $this->createPublishedCourse();
+
+        $course->chapters()->create([
+            'title' => 'Pending chapter',
+            'description' => 'Waiting for approval',
+            'is_published' => false,
+        ]);
+
+        $courseWithPublishedChapterCount = ClassModel::withCount([
+            'publishedChapters as chapters_count',
+        ])->findOrFail($course->id);
+
+        $this->assertSame(1, $courseWithPublishedChapterCount->chapters_count);
+        $this->assertTrue($chapter->is_published);
+    }
+
+    public function test_student_course_duration_excludes_unapproved_content(): void
+    {
+        [, $course, $chapter] = $this->createPublishedCourse();
+
+        $chapter->modules()->create([
+            'title' => 'Pending module',
+            'type' => Module::TYPE_TEXT,
+            'content' => 'Waiting for approval',
+            'estimated_duration' => 45,
+            'is_published' => false,
+            'approval_status' => Module::APPROVAL_PENDING,
+        ]);
+
+        $unpublishedChapter = $course->chapters()->create([
+            'title' => 'Pending chapter',
+            'description' => 'Waiting for approval',
+            'is_published' => false,
+        ]);
+        $unpublishedChapter->modules()->create([
+            'title' => 'Approved module in pending chapter',
+            'type' => Module::TYPE_TEXT,
+            'content' => 'Hidden with its chapter',
+            'estimated_duration' => 60,
+            'is_published' => true,
+            'approval_status' => Module::APPROVAL_APPROVED,
+        ]);
+
+        $courseWithPublishedDuration = ClassModel::withSum(
+            'publishedModules as student_total_duration',
+            'estimated_duration'
+        )->findOrFail($course->id);
+
+        $this->assertSame(5, $courseWithPublishedDuration->total_duration_minutes);
+
+        $chapterWithPublishedModules = Chapter::with(['modules' => function ($query) {
+            $query->where('modules.is_published', true)
+                ->where('modules.approval_status', Module::APPROVAL_APPROVED);
+        }])->findOrFail($chapter->id);
+
+        $this->assertSame('5 menit', $chapterWithPublishedModules->formatted_total_duration);
+    }
+
     public function test_new_and_updated_modules_wait_for_admin_approval(): void
     {
         [$teacher, $course, $chapter, $module] = $this->createPublishedCourse();

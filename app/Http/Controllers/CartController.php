@@ -28,7 +28,8 @@ class CartController extends Controller
             $course = ClassModel::where('id', $courseId)
                 ->where('is_published', true)
                 ->with('teacher')
-                ->withCount(['chapters', 'modules'])
+                ->withCount(['publishedChapters as chapters_count', 'modules'])
+                ->withSum('publishedModules as student_total_duration', 'estimated_duration')
                 ->first();
             
             if (!$course) {
@@ -391,7 +392,8 @@ class CartController extends Controller
             $purchases = Purchase::with([
                 'course' => function($query) {
                     $query->with(['teacher', 'category'])
-                          ->withCount(['chapters', 'modules', 'reviews']);
+                          ->withCount(['publishedChapters as chapters_count', 'modules', 'reviews'])
+                          ->withSum('publishedModules as student_total_duration', 'estimated_duration');
                 }
             ])->whereIn('id', $purchaseIds)->get();
             if ($purchases->isEmpty()) {
@@ -409,7 +411,8 @@ class CartController extends Controller
         $purchase = Purchase::with([
             'course' => function($query) {
                 $query->with(['teacher', 'category'])
-                      ->withCount(['chapters', 'modules', 'reviews']);
+                      ->withCount(['publishedChapters as chapters_count', 'modules', 'reviews'])
+                      ->withSum('publishedModules as student_total_duration', 'estimated_duration');
             }
         ])->find($purchaseId);
 

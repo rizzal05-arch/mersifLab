@@ -21,7 +21,8 @@ class StudentDashboardController extends Controller
         
         // Get published classes only (read-only data)
         $classes = ClassModel::where('is_published', true)
-            ->withCount(['chapters', 'modules'])
+            ->withCount(['publishedChapters as chapters_count', 'modules'])
+            ->withSum('publishedModules as student_total_duration', 'estimated_duration')
             ->with('teacher')
             ->get();
         
@@ -66,18 +67,15 @@ class StudentDashboardController extends Controller
             $courseQuery->where('is_published', true);
         }
         
-        $course = $courseQuery->with(['teacher', 'chapters' => function($query) use ($isEnrolled) {
-                if (!$isEnrolled) {
-                    $query->where('is_published', true);
-                }
-                $query->with(['modules' => function($q) use ($isEnrolled) {
-                    if (!$isEnrolled) {
-                        $q->where('is_published', true);
-                    }
+        $course = $courseQuery->with(['teacher', 'chapters' => function($query) {
+                $query->where('is_published', true);
+                $query->with(['modules' => function($q) {
+                    $q->where('modules.is_published', true)
+                        ->where('modules.approval_status', Module::APPROVAL_APPROVED);
                     $q->orderBy('order');
                 }])->orderBy('order');
             }])
-            ->withCount(['chapters', 'modules'])
+            ->withCount(['publishedChapters as chapters_count', 'modules'])
             ->firstOrFail();
         
         // Check if course is suspended and student is not enrolled

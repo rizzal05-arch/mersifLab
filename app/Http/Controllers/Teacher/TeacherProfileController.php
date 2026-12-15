@@ -304,8 +304,9 @@ class TeacherProfileController extends Controller
         $recentPurchases = Purchase::whereHas('course', function ($query) use ($user) {
             $query->where('teacher_id', $user->id);
         })
+        ->where('status', 'success')
         ->with(['course', 'user'])
-        ->orderBy('created_at', 'desc')
+        ->orderByRaw('COALESCE(paid_at, approved_at, created_at) DESC')
         ->limit(10)
         ->get();
         

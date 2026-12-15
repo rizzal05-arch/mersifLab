@@ -458,7 +458,7 @@
                                             $avgRating = $course->average_rating ?? 0;
                                             $reviewsCount = $course->reviews_count ?? 0;
                                             // Get actual duration from database or estimate
-                                            $totalMinutes = $course->total_duration ?? (($course->chapters_count ?? 1) * 120) + (($course->modules_count ?? 0) * 30);
+                                            $totalMinutes = $course->total_duration_minutes ?? (($course->chapters_count ?? 1) * 120) + (($course->modules_count ?? 0) * 30);
                                             $hours = intdiv($totalMinutes, 60);
                                             $minutes = $totalMinutes % 60;
                                             $durationText = $hours > 0 ? ($hours . 'h ' . ($minutes > 0 ? $minutes . 'm' : '')) : $minutes . 'm';

@@ -427,12 +427,25 @@ class ClassModel extends Model
             ->orderBy('order');
     }
 
+    public function publishedChapters(): HasMany
+    {
+        return $this->chapters()->where('is_published', true);
+    }
+
     /**
      * Get all modules through chapters using hasManyThrough
      */
     public function modules(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
     {
         return $this->hasManyThrough(Module::class, Chapter::class, 'class_id', 'chapter_id');
+    }
+
+    public function publishedModules(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+    {
+        return $this->modules()
+            ->where('chapters.is_published', true)
+            ->where('modules.is_published', true)
+            ->where('modules.approval_status', Module::APPROVAL_APPROVED);
     }
 
     /**
@@ -588,6 +601,10 @@ class ClassModel extends Model
             return $total;
         }
         
+        if (array_key_exists('student_total_duration', $this->attributes)) {
+            return (int) ($this->attributes['student_total_duration'] ?? 0);
+        }
+
         // Priority 3: Fallback to direct query - calculate all modules for accurate total duration
         // Note: Controller now loads all modules, so this should rarely be used
         return (int) ($this->modules()->sum('estimated_duration') ?? 0);

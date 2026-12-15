@@ -98,7 +98,9 @@ class Chapter extends Model
      */
     public function getFormattedTotalDurationAttribute()
     {
-        $minutes = $this->total_duration ?? 0;
+        $minutes = $this->relationLoaded('modules')
+            ? $this->modules->sum('estimated_duration')
+            : ($this->total_duration ?? 0);
         
         if ($minutes < 60) {
             return $minutes . ' menit';

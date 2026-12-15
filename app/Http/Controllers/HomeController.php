@@ -42,7 +42,8 @@ class HomeController extends Controller
         foreach ($categories as $category) {
             $query = ClassModel::publishedByCategory($category->slug)
                 ->with('teacher')
-                ->withCount(['chapters', 'modules', 'reviews']);
+                ->withCount(['publishedChapters as chapters_count', 'modules', 'reviews'])
+                ->withSum('publishedModules as student_total_duration', 'estimated_duration');
                 
             // Exclude purchased courses if user is student
             if ($purchasedCourseIds->isNotEmpty()) {
@@ -55,9 +56,10 @@ class HomeController extends Controller
         // Get trending courses (sorted by number of students)
         $trendingCoursesQuery = ClassModel::published()
             ->with('teacher')
-            ->withCount(['chapters', 'modules', 'reviews'])
             ->leftJoin('class_student', 'classes.id', '=', 'class_student.class_id')
             ->select('classes.*', DB::raw('COUNT(DISTINCT class_student.user_id) as student_count'))
+            ->withCount(['publishedChapters as chapters_count', 'modules', 'reviews'])
+            ->withSum('publishedModules as student_total_duration', 'estimated_duration')
             ->groupBy('classes.id')
             ->orderByDesc(DB::raw('COUNT(DISTINCT class_student.user_id)'));
 
@@ -142,9 +144,10 @@ class HomeController extends Controller
         // Most popular courses (most students enrolled)
         $featuredCoursesQuery = ClassModel::where('is_published', true)
             ->with('teacher')
-            ->withCount(['chapters', 'modules', 'reviews'])
             ->leftJoin('class_student', 'classes.id', '=', 'class_student.class_id')
             ->select('classes.*', DB::raw('COUNT(DISTINCT class_student.user_id) as student_count'))
+            ->withCount(['publishedChapters as chapters_count', 'modules', 'reviews'])
+            ->withSum('publishedModules as student_total_duration', 'estimated_duration')
             ->groupBy('classes.id')
             ->orderByDesc(DB::raw('COUNT(DISTINCT class_student.user_id)'));
 

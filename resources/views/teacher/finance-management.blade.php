@@ -217,7 +217,7 @@
                                                     <td>{{ $purchase->user->name }}</td>
                                                     <td>{{ $purchase->course->name }}</td>
                                                     <td>Rp {{ number_format($purchase->amount, 0, ',', '.') }}</td>
-                                                    <td>{{ $purchase->created_at->format('d M Y H:i') }}</td>
+                                                    <td>{{ ($purchase->paid_at ?? $purchase->approved_at ?? $purchase->created_at)->format('d M Y H:i') }}</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>

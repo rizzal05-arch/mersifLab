@@ -19,9 +19,10 @@ class CourseController extends Controller
         // Get popular courses (most popular by student enrollment count)
         $popularCoursesQuery = ClassModel::published()
             ->with(['teacher','category'])
-            ->withCount(['chapters', 'modules', 'reviews'])
             ->leftJoin('class_student', 'classes.id', '=', 'class_student.class_id')
             ->select('classes.*', DB::raw('COUNT(DISTINCT class_student.user_id) as student_count'))
+            ->withCount(['publishedChapters as chapters_count', 'modules', 'reviews'])
+            ->withSum('publishedModules as student_total_duration', 'estimated_duration')
             ->groupBy('classes.id')
             ->orderByDesc(DB::raw('COUNT(DISTINCT class_student.user_id)'));
 
@@ -33,7 +34,8 @@ class CourseController extends Controller
         // Build query for filtered courses
         $query = ClassModel::published()
             ->with(['teacher','category'])
-            ->withCount(['chapters', 'modules', 'reviews']);
+            ->withCount(['publishedChapters as chapters_count', 'modules', 'reviews'])
+            ->withSum('publishedModules as student_total_duration', 'estimated_duration');
 
         // Note: We no longer exclude purchased courses from the list
         // Purchased courses should remain visible and show as unlocked
@@ -101,7 +103,8 @@ class CourseController extends Controller
         $featuredCoursesQuery = ClassModel::where('is_featured', true)
             ->where('is_published', true)
             ->with(['teacher','category'])
-            ->withCount(['chapters','modules','reviews'])
+            ->withCount(['publishedChapters as chapters_count','modules','reviews'])
+            ->withSum('publishedModules as student_total_duration', 'estimated_duration')
             ->orderBy('created_at', 'desc');
 
         // Note: We no longer exclude purchased courses from the list
@@ -151,7 +154,10 @@ class CourseController extends Controller
                     $q->orderBy('order');
                 }])->orderBy('order');
             }])
-            ->withCount(['chapters', 'modules']);
+            ->withCount([
+                ($isTeacherOrAdmin ? 'chapters' : 'publishedChapters') . ' as chapters_count',
+                'modules',
+            ]);
         
         // 3. Filter Published - Guest dan Student hanya bisa lihat published
         if (!$isTeacherOrAdmin) {
