@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use App\Models\Module;
 
 /**
@@ -265,6 +266,9 @@ class ClassModel extends Model
                     'updated_at' => now()
                 ]);
 
+            // Module visibility changed, so enrolled students' progress must be recalculated
+            $this->recalculateStudentProgress();
+
             // Log untuk debugging
             \Log::info("Course {$this->id} approved. Chapters updated: {$chaptersUpdated}, Modules updated: {$modulesUpdated}");
 
@@ -278,6 +282,57 @@ class ClassModel extends Model
             \Log::error("Error approving course {$this->id}: " . $e->getMessage());
             throw $e;
         }
+    }
+
+    /**
+     * Recalculate progress for all enrolled students in this course.
+     *
+     * Uses the same rules as EnrollmentController::markComplete():
+     * total   = published + approved modules in this course's chapters
+     * completed = student's module_completions joined to those modules
+     * progress = round((completed / total) * 100, 2), or 0 when total is 0
+     *
+     * Runs as a single UPDATE so it stays efficient for any number of students.
+     * Only touches `progress` and `updated_at` on class_student.
+     */
+    public function recalculateStudentProgress(): void
+    {
+        if (!Schema::hasTable('class_student') || !Schema::hasTable('module_completions')) {
+            return;
+        }
+
+        $totalModules = DB::table('modules')
+            ->join('chapters', 'modules.chapter_id', '=', 'chapters.id')
+            ->where('chapters.class_id', $this->id)
+            ->where('modules.is_published', true)
+            ->where('modules.approval_status', Module::APPROVAL_APPROVED)
+            ->count();
+
+        DB::update("
+            UPDATE class_student
+            SET progress = CASE
+                    WHEN ? > 0 THEN ROUND((
+                        SELECT COUNT(*)
+                        FROM module_completions
+                        INNER JOIN modules ON module_completions.module_id = modules.id
+                        INNER JOIN chapters ON modules.chapter_id = chapters.id
+                        WHERE module_completions.class_id = class_student.class_id
+                            AND module_completions.user_id = class_student.user_id
+                            AND modules.is_published = ?
+                            AND modules.approval_status = ?
+                    ) * 1.0 / ? * 100, 2)
+                    ELSE 0
+                END,
+                updated_at = ?
+            WHERE class_id = ?
+        ", [
+            $totalModules,
+            true,
+            Module::APPROVAL_APPROVED,
+            $totalModules,
+            now(),
+            $this->id,
+        ]);
     }
 
     /**
